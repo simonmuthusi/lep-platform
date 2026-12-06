@@ -12,11 +12,6 @@ load_dotenv(BASE_DIR / ".env")
 
 def _database_settings():
     engine = os.environ.get("DB_ENGINE", "sqlite").lower()
-    print(f"Using database engine: {engine}")
-    print(f"Using database engine: {engine}")
-    print(f"Using database engine: {engine}")
-    print(f"Using database engine: {engine}")
-    print(f"Using database engine: {engine}")
 
     if engine == "sqlite":
         return {
