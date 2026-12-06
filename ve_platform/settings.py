@@ -123,6 +123,16 @@ REST_FRAMEWORK = {
     # Apply custom pagination and a consistent page size to list responses.
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardResultsPagination",
     "PAGE_SIZE": 50,
+    
+    # Use custom throttling classes to limit API request rates for anonymous and authenticated users.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "core.throttling.ApiAnonRateThrottle",
+        "core.throttling.ApiUserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "30/minute",
+        "user": "120/minute",
+    },
     # Convert API exceptions to the application's standardized response format.
     "EXCEPTION_HANDLER": "core.exceptions.standardized_exception_handler",
     # Generate the OpenAPI schema through drf-spectacular.
