@@ -25,6 +25,11 @@ class VersionedAPIRootView(DefaultRouter.APIRootView):
                 "countries (GET)": reverse("api-countries", request=request),
                 "programs (GET)": reverse("api-programs", request=request),
                 "records (GET, POST)": reverse("record-list", request=request),
+                "central dashboard (GET)": reverse(
+                    "api-central-dashboard",
+                    request=request,
+                ),
+                
             }
         )
 
