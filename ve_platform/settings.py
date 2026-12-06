@@ -66,6 +66,9 @@ INSTALLED_APPS = [
     "api",
 ]
 
+# Change to custom user model for authentication and authorization.
+AUTH_USER_MODEL = "accounts.User"
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
