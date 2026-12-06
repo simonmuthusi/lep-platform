@@ -4,8 +4,11 @@ __pycache__/
 .env
 .venv/
 venv/
+.vercel/
 db.sqlite3
 staticfiles/
 .pytest_cache/
 .coverage
 .DS_Store
+.vercel
+.env*

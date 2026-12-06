@@ -46,6 +46,119 @@ The tests use pytest-style functions, so run them with pytest. Django's
 `python manage.py test` runner does not discover these function-based tests;
 it discovers Django `TestCase`/`unittest.TestCase` classes instead.
 
+## Linting
+
+Pylint is configured with the Django plugin and an 88-character line limit.
+Run it from the project root to lint the Django apps and project modules:
+
+```bash
+python -m pylint accounts api core dashboard operations tenancy ve_platform manage.py
+```
+
+Install the requirements first if Pylint is not available in the active
+environment.
+
+## Docker
+
+The Compose stack builds the app, starts PostgreSQL, waits for its health check,
+runs migrations, then starts the web service. Set `DJANGO_SECRET_KEY` and
+`DB_PASSWORD` in the ignored local `.env` file (see `.env.example`):
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000/. Stop the services with `docker compose down`; the
+PostgreSQL volume is kept.
+
+To build and run the app container without Compose:
+
+```bash
+docker build -t lep-platform .
+docker run --rm -p 8000:8000 \
+  -e DJANGO_SECRET_KEY="replace-with-a-secret" \
+  -e DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1" \
+  lep-platform
+```
+
+The image uses Gunicorn, runs as a non-root user, and serves collected static
+files through WhiteNoise. The default SQLite database is temporary inside the
+container; configure PostgreSQL and run migrations as a separate deployment
+step for persistent production data. Provide secrets and database settings at
+runtime rather than baking them into the image.
+
+## CI/CD and GitHub Container Registry
+
+The GitHub Actions workflow at `.github/workflows/ci-cd.yml` runs Django checks,
+verifies there are no uncommitted model migrations, executes pytest with the
+existing 70% coverage threshold, lints with Pylint, and audits dependencies
+with `pip-audit`. Tests run against Python 3.10 through 3.13. It also builds the
+Docker image for pull requests without publishing it.
+
+Pushes to `main` and version tags beginning with `v` publish the image to
+GitHub Container Registry (GHCR) after the quality checks pass. The workflow
+uses the repository's `GITHUB_TOKEN`; ensure Actions are allowed to write
+packages in the repository's Actions settings. Images receive branch or
+version tags, a commit-SHA tag, and `latest` for the default branch. For example:
+
+```bash
+docker pull ghcr.io/OWNER/REPOSITORY:latest
+```
+
+To enable SonarQube analysis, set the repository variable `SONAR_PROJECT_KEY`
+and the Actions secret `SONAR_TOKEN`. Set `SONAR_HOST_URL` as a repository
+variable when using a self-hosted SonarQube server. For SonarCloud, also set
+the repository variable `SONAR_ORGANIZATION` to your SonarCloud organization
+key. The quality gate is awaited when the scan runs; the scan is explicitly
+skipped until its project key and token are configured.
+
+## Vercel production deployment
+
+The same workflow deploys the Django source to Vercel after CI and the container
+build pass on pushes to `main`. Vercel runs Django with its Python serverless
+runtime and serves collected static files through its CDN; it does not run the
+GHCR Docker image. The GHCR image remains available separately as requested.
+
+Add these GitHub Actions repository secrets:
+
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_PROJECT_ID`
+
+The organization and project IDs are in the `.vercel/project.json` file after
+linking the repository to the Vercel project. Keep `.vercel/` out of source
+control. To avoid duplicate production deployments, disable Vercel's automatic
+production deployment for Git pushes if using this workflow.
+
+Configure these production environment variables in the Vercel project:
+
+```dotenv
+DJANGO_SECRET_KEY=<strong unique secret>
+DJANGO_DEBUG=False
+DJANGO_ALLOWED_HOSTS=<your-production-hostname>
+DB_ENGINE=postgresql
+DB_NAME=<database-name>
+DB_USER=<database-user>
+DB_PASSWORD=<database-password>
+DB_HOST=<database-host>
+DB_PORT=5432
+```
+
+Use an external PostgreSQL service: Vercel's function filesystem and the
+application's default SQLite database are not persistent. The workflow applies
+database migrations from the GitHub runner before building and deploying, so
+the production database must be reachable from GitHub Actions. Keep migrations
+backward-compatible with the currently deployed application.
+
+After a successful deployment, the workflow runs
+`python manage.py bootstrap_deployment` with the Vercel production environment.
+Set `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, and
+`DJANGO_SUPERUSER_PASSWORD` in Vercel's production environment; mark the
+password as sensitive. The command creates the initial LEP administrator only
+when no superuser exists and seeds the fictional demo data only when the
+database has no countries. Later deployments leave the existing administrator
+and country data unchanged.
+
 ## PostgreSQL
 
 SQLite remains the default for local development. To use PostgreSQL, install the

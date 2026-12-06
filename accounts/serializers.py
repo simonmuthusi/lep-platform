@@ -44,8 +44,16 @@ class ManagedUserCreateSerializer(serializers.Serializer):
 
     username = serializers.CharField(max_length=150)
     email = serializers.EmailField(required=False, allow_blank=True)
-    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
-    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    first_name = serializers.CharField(
+        max_length=150,
+        required=False,
+        allow_blank=True,
+    )
+    last_name = serializers.CharField(
+        max_length=150,
+        required=False,
+        allow_blank=True,
+    )
     password = serializers.CharField(write_only=True, validators=[validate_password])
     role = serializers.ChoiceField(choices=User.Role.choices)
     country_codes = serializers.ListField(
@@ -57,7 +65,9 @@ class ManagedUserCreateSerializer(serializers.Serializer):
     def validate_username(self, value):
         """Ensure the requested username is not already in use."""
         if User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError("A user with this username already exists.")
+            raise serializers.ValidationError(
+                "A user with this username already exists."
+            )
         return value
 
     def validate(self, attrs):
@@ -71,7 +81,9 @@ class ManagedUserCreateSerializer(serializers.Serializer):
             )
 
         if role == User.Role.LEP_ADMIN and not is_lep_admin(actor):
-            raise PermissionDenied("Only LEP administrators can create LEP administrators.")
+            raise PermissionDenied(
+                "Only LEP administrators can create LEP administrators."
+            )
         if role != User.Role.LEP_ADMIN and not country_codes:
             raise serializers.ValidationError(
                 {"country_codes": "At least one country is required for country users."}
@@ -93,7 +105,9 @@ class ManagedUserCreateSerializer(serializers.Serializer):
                 )
             )
             if not set(country_codes).issubset(permitted_codes):
-                raise PermissionDenied("You can only manage users in your assigned countries.")
+                raise PermissionDenied(
+                    "You can only manage users in your assigned countries."
+                )
 
         attrs["countries"] = countries
         return attrs

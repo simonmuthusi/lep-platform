@@ -31,7 +31,9 @@ def home(request):
 @login_required
 def central_dashboard(request):
     if not is_lep_admin(request.user):
-        raise PermissionDenied("The central dashboard is restricted to LEP administrators.")
+        raise PermissionDenied(
+            "The central dashboard is restricted to LEP administrators."
+        )
 
     stats = central_dashboard_data()
     totals = {row["code"]: row["total_records"] for row in stats["countries"]}
