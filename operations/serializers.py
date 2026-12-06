@@ -64,7 +64,11 @@ class BeneficiaryRecordSerializer(serializers.ModelSerializer):
                 existing_records = existing_records.exclude(pk=self.instance.pk)
             if existing_records.exists():
                 raise serializers.ValidationError(
-                    {"reference": "This reference already exists in the selected country."}
+                        {
+                            "reference": (
+                                "This reference already exists in the selected country."
+                            )
+                        }
                 )
 
         custom_data = attrs.get("custom_data")

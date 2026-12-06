@@ -21,14 +21,16 @@ def test_sqlite_remains_the_default_database():
         database = _database_settings()
 
     assert database["ENGINE"] == "django.db.backends.sqlite3"
-    assert database["NAME"] == Path(__file__).resolve().parent.parent / "db.sqlite3"
+    expected_path = Path(__file__).resolve().parent.parent / "db.sqlite3"
+    assert database["NAME"] == expected_path
 
 
 def test_sqlite_database_path_can_be_overridden():
     with patch.dict(os.environ, {"SQLITE_NAME": "test-data.sqlite3"}, clear=True):
         database = _database_settings()
 
-    assert database["NAME"] == Path(__file__).resolve().parent.parent / "test-data.sqlite3"
+    expected_path = Path(__file__).resolve().parent.parent / "test-data.sqlite3"
+    assert database["NAME"] == expected_path
 
 
 def test_postgresql_settings_use_environment_values():

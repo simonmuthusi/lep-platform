@@ -21,7 +21,7 @@ class BeneficiaryRecordViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """Return visible records filtered by country, status, and program."""
-        # Restrict records to those visible to the requesting user before applying filters.
+        # Restrict records to those visible before applying additional filters.
         records = (
             BeneficiaryRecord.objects.for_user(self.request.user)
             .select_related("country", "program", "created_by")
@@ -45,7 +45,7 @@ class BeneficiaryRecordViewSet(viewsets.ModelViewSet):
         serializer.save()
 
     @action(detail=True, methods=("post",), url_path="transition")
-    def transition(self, request, pk=None):
+    def transition(self, request, pk=None):  # pylint: disable=unused-argument
         record = self.get_object()
         # Only users with write access to the record's country may change its status.
         if not can_write_country(request.user, record.country):
@@ -58,5 +58,8 @@ class BeneficiaryRecordViewSet(viewsets.ModelViewSet):
             target_status=serializer.validated_data["status"],
         )
         return Response(
-            BeneficiaryRecordSerializer(record, context=self.get_serializer_context()).data
+            BeneficiaryRecordSerializer(
+                record,
+                context=self.get_serializer_context(),
+            ).data
         )

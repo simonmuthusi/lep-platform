@@ -32,7 +32,7 @@ class UserManagementListCreateAPIView(generics.ListCreateAPIView):
         ).distinct()
 
     def get_serializer_class(self):
-        """Use the creation serializer for POST requests and the read serializer otherwise."""
+        """Select the serializer used to validate or represent the request."""
         if self.request.method == "POST":
             return ManagedUserCreateSerializer
         return UserReadSerializer

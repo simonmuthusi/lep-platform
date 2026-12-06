@@ -88,7 +88,12 @@ COUNTRY_DATA = (
         "name": "Ulthos",
         "code": "ulthos",
         "beneficiary_count": 95,
-        "settings": {"required_custom_fields": ["island_community", "accessibility_needs"]},
+        "settings": {
+            "required_custom_fields": [
+                "island_community",
+                "accessibility_needs",
+            ]
+        },
         "program": {
             "name": "Community Resilience",
             "code": "community-resilience",

@@ -38,11 +38,6 @@ class VersionedAPIRootView(DefaultRouter.APIRootView):
                 "record transition (POST)": (
                     f"{root_url}/records/{{uuid}}/transition/"
                 ),
-                "central dashboard (GET)": reverse(
-                    "api-central-dashboard",
-                    request=request,
-                ),
-
             }
         )
 

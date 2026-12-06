@@ -46,6 +46,18 @@ The tests use pytest-style functions, so run them with pytest. Django's
 `python manage.py test` runner does not discover these function-based tests;
 it discovers Django `TestCase`/`unittest.TestCase` classes instead.
 
+## Linting
+
+Pylint is configured with the Django plugin and an 88-character line limit.
+Run it from the project root to lint the Django apps and project modules:
+
+```bash
+python -m pylint accounts api core dashboard operations tenancy ve_platform manage.py
+```
+
+Install the requirements first if Pylint is not available in the active
+environment.
+
 ## PostgreSQL
 
 SQLite remains the default for local development. To use PostgreSQL, install the

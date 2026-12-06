@@ -9,7 +9,11 @@ def standardized_exception_handler(exc, context):
     # Use the exception's code and string detail when available.
     code = getattr(exc, "default_code", "error")
     detail = getattr(exc, "detail", None)
-    message = str(detail) if isinstance(detail, str) else "Request could not be completed."
+    message = (
+        str(detail)
+        if isinstance(detail, str)
+        else "Request could not be completed."
+    )
     # Wrap the original response payload in the API's standard error structure.
     response.data = {
         "error": {

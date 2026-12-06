@@ -130,8 +130,8 @@ REST_FRAMEWORK = {
     # Apply custom pagination and a consistent page size to list responses.
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardResultsPagination",
     "PAGE_SIZE": 50,
-    
-    # Use custom throttling classes to limit API request rates for anonymous and authenticated users.
+
+    # Limit API request rates for anonymous and authenticated users.
     "DEFAULT_THROTTLE_CLASSES": [
         "core.throttling.ApiAnonRateThrottle",
         "core.throttling.ApiUserRateThrottle",
@@ -155,7 +155,12 @@ SPECTACULAR_SETTINGS = {
 }
 
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "UserAttributeSimilarityValidator"
+        )
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
