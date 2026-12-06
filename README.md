@@ -267,15 +267,20 @@ Implement and document APIs that provide at least the following capabilities. Yo
 
 At least two endpoints must be functional. A stronger submission will implement the core capabilities above and include at least 30% cooverage tests.
 
-## 7. Required documentation
+## 7. Documentation
 
-Add these files (or equivalent documentation):
-
-- `ARCHITECTURE.md`: architecture diagram and explanation of multi-tenancy, country customization, and central aggregation.
-- `TECHNICAL_DECISIONS.md`: important choices, alternatives considered, and trade-offs.
-- `API.md`: endpoints, authentication, permissions, example requests/responses, errors, and rate limits.
-- Database ER diagram or schema documentation.
-- Update this README with any additional setup, environment variables, and deployment instructions.
+- [API reference](docs/API.md): endpoints, authentication, permissions, request
+  and response examples, errors, and rate limits.
+- [Architecture and data model](docs/ARCHITECTURE.md): application boundaries,
+  country tenancy, central aggregation, and the database ER diagram.
+- [Technical decisions](docs/TECHNICAL_DECISIONS.md): implementation choices,
+  alternatives, and trade-offs.
+- [Contributing](CONTRIBUTING.md): development setup and quality checks.
+- [Release process](RELEASE.md): version tagging and deployment workflow.
+- [Changelog](CHANGELOG.md): notable changes by release.
+- Deployment and CI/CD instructions are covered in the
+  [Docker](#docker), [CI/CD and GitHub Container Registry](#cicd-and-github-container-registry),
+  and [Vercel production deployment](#vercel-production-deployment) sections above.
 
 ## 8. Git expectations
 
