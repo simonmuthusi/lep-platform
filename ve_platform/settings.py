@@ -120,8 +120,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
-    # Apply pagination and a consistent page size to list responses.
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    # Apply custom pagination and a consistent page size to list responses.
+    "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardResultsPagination",
     "PAGE_SIZE": 50,
     # Convert API exceptions to the application's standardized response format.
     "EXCEPTION_HANDLER": "core.exceptions.standardized_exception_handler",
