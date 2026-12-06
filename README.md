@@ -24,8 +24,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser
+# Create a role-based country user interactively:
+python manage.py createuser
 python manage.py runserver
 ```
+
+`createsuperuser` prompts for username, email, first name, last name, and
+password; superusers always receive the `LEP_ADMIN` role. `createuser` prompts
+for profile details, a role, and (for country roles) one or more active country
+codes, then validates the password.
 
 Open http://127.0.0.1:8000/
 

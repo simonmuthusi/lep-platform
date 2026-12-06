@@ -8,7 +8,7 @@ class UserManager(DjangoUserManager):
     """Manage users and assign the administrator role to superusers."""
 
     def create_superuser(self, username, email=None, password=None, **extra_fields):
-        extra_fields.setdefault("role", User.Role.LEP_ADMIN)
+        extra_fields["role"] = User.Role.LEP_ADMIN
         return super().create_superuser(
             username,
             email=email,
@@ -26,6 +26,8 @@ class User(AbstractUser):
         LEP_ADMIN = "LEP_ADMIN", "LEP Administrator"
         COUNTRY_ADMIN = "COUNTRY_ADMIN", "Country Administrator"
         COUNTRY_OFFICER = "COUNTRY_OFFICER", "Country Officer"
+
+    REQUIRED_FIELDS = ["email", "first_name", "last_name"]
 
     role = models.CharField(
         max_length=24,
