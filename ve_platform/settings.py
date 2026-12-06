@@ -1,7 +1,43 @@
 from pathlib import Path
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / "ve_platform" / ".env")
+load_dotenv(BASE_DIR / ".env")
+
+
+def _database_settings():
+    engine = os.environ.get("DB_ENGINE", "sqlite").lower()
+
+    if engine == "sqlite":
+        return {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+
+    if engine == "postgresql":
+        name = os.environ.get("DB_NAME")
+        if not name:
+            raise ImproperlyConfigured(
+                "DB_NAME must be set when DB_ENGINE is 'postgresql'."
+            )
+        return {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": name,
+            "USER": os.environ.get("DB_USER", ""),
+            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+            "HOST": os.environ.get("DB_HOST", "localhost"),
+            "PORT": os.environ.get("DB_PORT", "5432"),
+        }
+
+    raise ImproperlyConfigured(
+        f"Unsupported DB_ENGINE '{engine}'; use 'sqlite' or 'postgresql'."
+    )
+
 
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
@@ -54,12 +90,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "ve_platform.wsgi.application"
 ASGI_APPLICATION = "ve_platform.asgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+DATABASES = {"default": _database_settings()}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
