@@ -17,18 +17,19 @@
 <div class="row g-3">
   {% for country in countries %}
   <div class="col-md-4">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5">{{ country.name }}</h2>
-        <div class="display-6">{{ country.beneficiaries }}</div>
-        <div class="text-muted small">Illustrative beneficiaries</div>
+    <a class="card h-100 text-decoration-none text-reset" href="{% url 'country-dashboard' country.code %}">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">{{ country.name }}</h2>
+          <div class="display-6">{{ country.beneficiaries }}</div>
+          <div class="text-muted small">Illustrative beneficiaries</div>
+        </div>
       </div>
-    </div>
+      </a>
   </div>
   {% endfor %}
 </div>
-
-<div class="card mt-4">
+<!-- <div class="card mt-4">
   <div class="card-body">
     <h2 class="h5">Implementation space</h2>
     <p class="text-muted mb-0">
@@ -36,5 +37,5 @@
       The assessment is evaluated on engineering quality, not visual styling.
     </p>
   </div>
-</div>
+</div> -->
 {% endblock %}

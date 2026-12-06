@@ -67,7 +67,7 @@ def country_dashboard(request, country_code):
     )
     return render(
         request,
-        "dashboard/country_dashboard.html",
+        "country_dashboard.html",
         {
             "country": country,
             "stats": country_dashboard_data(country),
