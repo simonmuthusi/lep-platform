@@ -31,6 +31,21 @@ Open http://127.0.0.1:8000/
 
 The starter includes a basic login page and a placeholder dashboard. Sign in using the superuser account you create.
 
+## Testing
+
+Install the development dependencies and run the Django test suite with pytest.
+Coverage is reported automatically and the test run fails if application coverage
+falls below 70%:
+
+```bash
+pip install -r requirements.txt
+python -m pytest
+```
+
+The tests use pytest-style functions, so run them with pytest. Django's
+`python manage.py test` runner does not discover these function-based tests;
+it discovers Django `TestCase`/`unittest.TestCase` classes instead.
+
 ## PostgreSQL
 
 SQLite remains the default for local development. To use PostgreSQL, install the
@@ -92,11 +107,11 @@ Let's End Poverty (LEP) operates in Westeros, Essos, and Ulthos. The platform sh
 
 For the assessment, use these illustrative figures only:
 
-| Country | Illustrative beneficiary count |
-|---|---:|
-| Westeros  | 120 |
-| Essos | 85 |
-| Ulthos | 95 |
+| Country  | Illustrative beneficiary count |
+| -------- | -----------------------------: |
+| Westeros |                            120 |
+| Essos    |                             85 |
+| Ulthos   |                             95 |
 
 These figures are placeholders for the UI, not persisted business data. Your implementation should decide how operational data is represented and retrieved.
 
@@ -121,14 +136,14 @@ You may propose a different role model if you document the reasoning.
 
 Implement and document APIs that provide at least the following capabilities. You may adjust URL patterns and response formats, but explain your choices.
 
-| Capability | Expected behaviour |
-|---|---|
-| List countries | Return only countries the authenticated user is allowed to see. |
-| Country details | Return details for a country, subject to authorization. |
-| Central dashboard | Return consolidated operational statistics for authorized LEP users. |
-| Country dashboard | Return statistics for one country, subject to authorization. |
-| List operational records | Support appropriate filtering and pagination. |
-| Create operational record | Validate input and enforce country-level permissions. |
+| Capability                | Expected behaviour                                                   |
+| ------------------------- | -------------------------------------------------------------------- |
+| List countries            | Return only countries the authenticated user is allowed to see.      |
+| Country details           | Return details for a country, subject to authorization.              |
+| Central dashboard         | Return consolidated operational statistics for authorized LEP users. |
+| Country dashboard         | Return statistics for one country, subject to authorization.         |
+| List operational records  | Support appropriate filtering and pagination.                        |
+| Create operational record | Validate input and enforce country-level permissions.                |
 
 At least two endpoints must be functional. A stronger submission will implement the core capabilities above and include at least 30% cooverage tests.
 

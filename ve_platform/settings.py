@@ -17,13 +17,18 @@ def _database_settings():
     engine = os.environ.get("DB_ENGINE", "sqlite").lower()
 
     if engine == "sqlite":
+        sqlite_name = os.environ.get("SQLITE_NAME")
         # Store the development database in the project root.
         return {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": (
+                BASE_DIR / sqlite_name
+                if sqlite_name
+                else BASE_DIR / "db.sqlite3"
+            ),
         }
 
-    if engine == "postgresql":
+    if engine in {"postgresql", "postgres"}:
         # PostgreSQL requires a database name but allows the remaining
         # connection values to fall back to Django or environment defaults.
         name = os.environ.get("DB_NAME")

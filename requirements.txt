@@ -5,3 +5,7 @@ python-dotenv>=1.0,<2
 djangorestframework>=3.15,<4
 # Django REST Framework Spectacular
 drf-spectacular>=0.28,<1
+# pytest testing framework
+pytest>=8.3,<9
+pytest-django>=4.11,<5
+pytest-cov>=6,<7
