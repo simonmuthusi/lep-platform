@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 import pytest
 from django.urls import reverse
 
@@ -54,3 +56,31 @@ def test_country_dashboard_renders_persisted_records(client, officer, westeros):
     content = response.content.decode()
     assert "Dashboard record" in content
     assert "W-UI-001" in content
+
+
+def test_country_dashboard_paginates_records(client, officer, westeros):
+    for index in range(11):
+        BeneficiaryRecord.objects.create(
+            country=westeros,
+            reference=f"W-PAGE-{index:03}",
+            beneficiary_name=f"Dashboard record {index}",
+            registered_at=date(2026, 1, 1) + timedelta(days=index),
+        )
+    client.force_login(officer)
+    url = reverse("country-dashboard", args=("westeros",))
+
+    first_page = client.get(url)
+    second_page = client.get(url, {"page": 2})
+
+    assert first_page.status_code == 200
+    first_content = " ".join(first_page.content.decode().split())
+    assert "Dashboard record 10" in first_content
+    assert "Dashboard record 0" not in first_content
+    assert "Showing 1–10 of 11 records" in first_content
+    assert "?page=2" in first_content
+
+    assert second_page.status_code == 200
+    second_content = " ".join(second_page.content.decode().split())
+    assert "Dashboard record 0" in second_content
+    assert "Dashboard record 10" not in second_content
+    assert "Showing 11–11 of 11 records" in second_content
