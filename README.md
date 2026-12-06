@@ -87,6 +87,31 @@ container; configure PostgreSQL and run migrations as a separate deployment
 step for persistent production data. Provide secrets and database settings at
 runtime rather than baking them into the image.
 
+## CI/CD and GitHub Container Registry
+
+The GitHub Actions workflow at `.github/workflows/ci-cd.yml` runs Django checks,
+verifies there are no uncommitted model migrations, executes pytest with the
+existing 70% coverage threshold, lints with Pylint, and audits dependencies
+with `pip-audit`. Tests run against Python 3.10 through 3.13. It also builds the
+Docker image for pull requests without publishing it.
+
+Pushes to `main` and version tags beginning with `v` publish the image to
+GitHub Container Registry (GHCR) after the quality checks pass. The workflow
+uses the repository's `GITHUB_TOKEN`; ensure Actions are allowed to write
+packages in the repository's Actions settings. Images receive branch or
+version tags, a commit-SHA tag, and `latest` for the default branch. For example:
+
+```bash
+docker pull ghcr.io/OWNER/REPOSITORY:latest
+```
+
+To enable SonarQube analysis, set the repository variable `SONAR_PROJECT_KEY`
+and the Actions secret `SONAR_TOKEN`. Set `SONAR_HOST_URL` as a repository
+variable when using a self-hosted SonarQube server. For SonarCloud, also set
+the repository variable `SONAR_ORGANIZATION` to your SonarCloud organization
+key. The quality gate is awaited when the scan runs; the scan is explicitly
+skipped until its project key and token are configured.
+
 ## PostgreSQL
 
 SQLite remains the default for local development. To use PostgreSQL, install the
