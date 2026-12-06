@@ -27,6 +27,7 @@ COUNTRY_DATA = (
     {
         "name": "Westeros",
         "code": "westeros",
+        "beneficiary_count": 120,
         "settings": {"required_custom_fields": ["household_size", "assistance_type"]},
         "program": {
             "name": "Household Assistance",
@@ -53,6 +54,7 @@ COUNTRY_DATA = (
     {
         "name": "Essos",
         "code": "essos",
+        "beneficiary_count": 85,
         "settings": {"required_custom_fields": ["displacement_status", "livelihood"]},
         "program": {
             "name": "Livelihood Support",
@@ -85,6 +87,7 @@ COUNTRY_DATA = (
     {
         "name": "Ulthos",
         "code": "ulthos",
+        "beneficiary_count": 95,
         "settings": {"required_custom_fields": ["island_community", "accessibility_needs"]},
         "program": {
             "name": "Community Resilience",
@@ -149,7 +152,19 @@ class Command(BaseCommand):
                 },
             )
 
-            for record_data in country_data["records"]:
+            sample_records = country_data["records"]
+            for number in range(1, country_data["beneficiary_count"] + 1):
+                sample = sample_records[(number - 1) % len(sample_records)]
+                record_data = sample
+                if number > len(sample_records):
+                    reference_prefix = sample["reference"].rsplit("-", 1)[0]
+                    record_data = {
+                        **sample,
+                        "reference": f"{reference_prefix}-{number:03d}",
+                        "beneficiary_name": (
+                            f"Sample {country_data['name']} Household {number:03d}"
+                        ),
+                    }
                 record, created = BeneficiaryRecord.objects.update_or_create(
                     country=country,
                     reference=record_data["reference"],
