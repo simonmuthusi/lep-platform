@@ -58,6 +58,35 @@ python -m pylint accounts api core dashboard operations tenancy ve_platform mana
 Install the requirements first if Pylint is not available in the active
 environment.
 
+## Docker
+
+The Compose stack builds the app, starts PostgreSQL, waits for its health check,
+runs migrations, then starts the web service. Set `DJANGO_SECRET_KEY` and
+`DB_PASSWORD` in the ignored local `.env` file (see `.env.example`):
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000/. Stop the services with `docker compose down`; the
+PostgreSQL volume is kept.
+
+To build and run the app container without Compose:
+
+```bash
+docker build -t lep-platform .
+docker run --rm -p 8000:8000 \
+  -e DJANGO_SECRET_KEY="replace-with-a-secret" \
+  -e DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1" \
+  lep-platform
+```
+
+The image uses Gunicorn, runs as a non-root user, and serves collected static
+files through WhiteNoise. The default SQLite database is temporary inside the
+container; configure PostgreSQL and run migrations as a separate deployment
+step for persistent production data. Provide secrets and database settings at
+runtime rather than baking them into the image.
+
 ## PostgreSQL
 
 SQLite remains the default for local development. To use PostgreSQL, install the
