@@ -11,15 +11,21 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def _database_settings():
+    """Build Django database settings from environment variables."""
+
+    # Default to SQLite for local development when DB_ENGINE is not provided.
     engine = os.environ.get("DB_ENGINE", "sqlite").lower()
 
     if engine == "sqlite":
+        # Store the development database in the project root.
         return {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
         }
 
     if engine == "postgresql":
+        # PostgreSQL requires a database name but allows the remaining
+        # connection values to fall back to Django or environment defaults.
         name = os.environ.get("DB_NAME")
         if not name:
             raise ImproperlyConfigured(
@@ -34,6 +40,7 @@ def _database_settings():
             "PORT": os.environ.get("DB_PORT", "5432"),
         }
 
+    # Fail early instead of silently using an unsupported database backend.
     raise ImproperlyConfigured(
         f"Unsupported DB_ENGINE '{engine}'; use 'sqlite' or 'postgresql'."
     )
@@ -57,6 +64,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Third-party apps
+    "rest_framework",
     # Custom apps
     "core",
     "accounts",
@@ -66,8 +75,6 @@ INSTALLED_APPS = [
     "api",
 ]
 
-# Change to custom user model for authentication and authorization.
-AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -99,7 +106,46 @@ TEMPLATES = [
 WSGI_APPLICATION = "ve_platform.wsgi.application"
 ASGI_APPLICATION = "ve_platform.asgi.application"
 
+# Configure the active database connection and Django's custom user model.
 DATABASES = {"default": _database_settings()}
+AUTH_USER_MODEL = "accounts.User"
+
+REST_FRAMEWORK = {
+    # Support API token authentication and browser session authentication.
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Require authentication unless a view explicitly allows another policy.
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    # Apply custom pagination and a consistent page size to list responses.
+    "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardResultsPagination",
+    "PAGE_SIZE": 50,
+    
+    # Use custom throttling classes to limit API request rates for anonymous and authenticated users.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "core.throttling.ApiAnonRateThrottle",
+        "core.throttling.ApiUserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "30/minute",
+        "user": "120/minute",
+    },
+    # Convert API exceptions to the application's standardized response format.
+    "EXCEPTION_HANDLER": "core.exceptions.standardized_exception_handler",
+    # Generate the OpenAPI schema through drf-spectacular.
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# Configuration for the generated OpenAPI schema.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "LEP Multi-Country Platform API",
+    "DESCRIPTION": "Country-aware operations and dashboard API.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
