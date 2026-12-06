@@ -31,6 +31,36 @@ Open http://127.0.0.1:8000/
 
 The starter includes a basic login page and a placeholder dashboard. Sign in using the superuser account you create.
 
+## PostgreSQL
+
+SQLite remains the default for local development. To use PostgreSQL, install the
+requirements and add the connection variables to a `.env` file in the project
+root or in `ve_platform/.env`:
+
+```dotenv
+DB_ENGINE=postgresql
+DB_NAME=lep_platform
+DB_USER=lep_user
+DB_PASSWORD=change-me
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+Then run the usual Django commands:
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+`DB_NAME` is required when PostgreSQL is selected. `DB_USER` and `DB_PASSWORD`
+default to empty values, and `DB_HOST` and `DB_PORT` default to `localhost` and
+`5432`. Settings load `ve_platform/.env` first and the project-root `.env` as a
+fallback; variables already set in the process environment take precedence.
+`.env` files are ignored by Git, so do not commit secrets. Set
+`DB_ENGINE=sqlite` (or leave it unset) to use the default SQLite database.
+
 ## 3. What is already provided
 
 - Django project and app structure.
