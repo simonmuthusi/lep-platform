@@ -5,6 +5,7 @@ from rest_framework.reverse import reverse
 from rest_framework.response import Response
 
 from accounts.views import UserManagementListCreateAPIView
+from operations.views import BeneficiaryRecordViewSet
 from tenancy.views import (
     CentralDashboardAPIView,
     CountryDashboardAPIView,
@@ -23,6 +24,7 @@ class VersionedAPIRootView(DefaultRouter.APIRootView):
                 "users (GET, POST)": reverse("api-users", request=request),
                 "countries (GET)": reverse("api-countries", request=request),
                 "programs (GET)": reverse("api-programs", request=request),
+                "records (GET, POST)": reverse("record-list", request=request),
             }
         )
 
@@ -31,6 +33,8 @@ class VersionedDefaultRouter(DefaultRouter):
 
 
 router = VersionedDefaultRouter()
+router.register("records", BeneficiaryRecordViewSet, basename="record")
+
 
 urlpatterns = [
     path("auth/token/", obtain_auth_token, name="api-token"),
