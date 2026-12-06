@@ -9,6 +9,7 @@ urlpatterns = [
     # Admin site
     path("admin/", admin.site.urls),
     # Dashboard and core app URLs
+    path("", include("dashboard.urls")),
     path("", include("core.urls")),
     # API URLs (versioned)
     path("api/v1/", include("api.urls")),

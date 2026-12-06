@@ -1,0 +1,18 @@
+[run]
+source =
+    accounts
+    api
+    core
+    dashboard
+    operations
+    tenancy
+    ve_platform
+omit =
+    */migrations/*
+    */tests.py
+    */test_*.py
+    */*_tests.py
+
+[report]
+fail_under = 70
+show_missing = True
