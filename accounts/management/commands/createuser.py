@@ -1,9 +1,7 @@
-from getpass import getpass
-
-from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
+from accounts.management.passwords import prompt_for_password
 from accounts.models import User
 from accounts.services import create_managed_user
 from tenancy.models import Country
@@ -24,11 +22,14 @@ class Command(BaseCommand):
         last_name = self._prompt_field("last_name")
         role = self._prompt_role()
         countries = self._prompt_countries(role)
-        password = self._prompt_password(
-            username=username,
-            email=email,
-            first_name=first_name,
-            last_name=last_name,
+        password = prompt_for_password(
+            User(
+                username=username,
+                email=email,
+                first_name=first_name,
+                last_name=last_name,
+            ),
+            self.stderr,
         )
 
         user = create_managed_user(
@@ -112,21 +113,3 @@ class Command(BaseCommand):
                 )
                 continue
             return [countries_by_code[code] for code in codes]
-
-    def _prompt_password(self, **user_fields):
-        user = User(**user_fields)
-        while True:
-            password = getpass("Password: ")
-            confirmation = getpass("Password (again): ")
-            if password != confirmation:
-                self.stderr.write("Error: The passwords did not match.")
-                continue
-            if not password.strip():
-                self.stderr.write("Error: Blank passwords are not allowed.")
-                continue
-            try:
-                validate_password(password, user)
-            except ValidationError as error:
-                self.stderr.write(f"Error: {'; '.join(error.messages)}")
-                continue
-            return password

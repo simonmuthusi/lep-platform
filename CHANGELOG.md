@@ -9,10 +9,14 @@ release; unreleased changes appear first.
 
 - Interactive `manage.py createuser` prompts for profile details, role, and
   active country assignments when applicable.
+- `manage.py seed_users` creates one login-capable demo account for each
+  application role, prompting for separate passwords.
 - `manage.py createsuperuser` prompts for first and last name; superusers are
   assigned the `LEP_ADMIN` role.
 - Country dashboard record pagination, with 10 records per page.
-- README links to the API, architecture, and technical decision documents.
+- User guide with login and role-specific dashboard screenshots.
+- README links to the API, architecture, user guide, and technical decision
+  documents.
 
 ### Changed
 

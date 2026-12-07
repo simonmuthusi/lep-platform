@@ -24,7 +24,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser
-# Create a role-based country user interactively:
+# Optional demo countries and records (needed for country-role accounts):
+python manage.py seed_data
+# Optional: add one login-capable account for each role:
+python manage.py seed_users
+# Create another role-based user interactively:
 python manage.py createuser
 python manage.py runserver
 ```
@@ -34,9 +38,65 @@ password; superusers always receive the `LEP_ADMIN` role. `createuser` prompts
 for profile details, a role, and (for country roles) one or more active country
 codes, then validates the password.
 
+`seed_users` requires the demo Westeros and Essos countries from `seed_data`.
+It creates one user per role, prompting for a separate password for each new
+account. Existing seeded accounts and passwords are preserved on reruns. This
+command is separate from deployment bootstrap and is not run automatically.
+
 Open http://127.0.0.1:8000/
 
-The starter includes a basic login page and a placeholder dashboard. Sign in using the superuser account you create.
+The application includes an authenticated login page and role-aware central
+and country dashboards. Sign in with the superuser or a demo account.
+
+## User guide
+
+### Prepare demo accounts
+
+To try the application with each role, create the demo countries and then the
+login-capable users:
+
+```bash
+python manage.py migrate
+python manage.py seed_data
+python manage.py seed_users
+```
+
+`seed_users` prompts for a separate password for each new account. It does not
+set default passwords, and the passwords are not stored in the repository.
+Existing seeded accounts and passwords are preserved on reruns.
+
+| Username | Role | Country assignment |
+| --- | --- | --- |
+| `demo-lep-admin` | LEP Administrator | All active countries |
+| `demo-country-admin` | Country Administrator | Westeros |
+| `demo-country-officer` | Country Officer | Essos |
+
+Open [the sign-in page](http://127.0.0.1:8000/accounts/login/) and use the
+username and password entered during `seed_users`.
+
+### Sign-in and role dashboards
+
+The LEP Administrator lands on the central dashboard and can view country
+dashboards. Country Administrators and Country Officers are directed to an
+active assigned country and see country-scoped operational data.
+
+**Sign-in page**
+
+![VE Operations sign-in page](docs/screenshots/login.png)
+
+**LEP Administrator**
+
+![Central dashboard for the LEP Administrator](docs/screenshots/lep-administrator.png)
+
+**Country Administrator**
+
+![Westeros dashboard for the Country Administrator](docs/screenshots/country-administrator.png)
+
+**Country Officer**
+
+![Essos dashboard for the Country Officer](docs/screenshots/country-officer.png)
+
+See the [full user guide](docs/USER_GUIDE.md) for role-specific details.
 
 ## Testing
 
@@ -273,6 +333,8 @@ At least two endpoints must be functional. A stronger submission will implement 
   and response examples, errors, and rate limits.
 - [Architecture and data model](docs/ARCHITECTURE.md): application boundaries,
   country tenancy, central aggregation, and the database ER diagram.
+- [User guide and role screenshots](docs/USER_GUIDE.md): login and the dashboard
+  view for each application role.
 - [Technical decisions](docs/TECHNICAL_DECISIONS.md): implementation choices,
   alternatives, and trade-offs.
 - [Contributing](CONTRIBUTING.md): development setup and quality checks.
