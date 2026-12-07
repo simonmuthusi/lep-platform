@@ -331,17 +331,15 @@ At least two endpoints must be functional. A stronger submission will implement 
 
 ## 7. Documentation
 
-- [API reference](docs/API.md): endpoints, authentication, permissions, request
-  and response examples, errors, and rate limits.
-- [Architecture and data model](docs/ARCHITECTURE.md): application boundaries,
-  country tenancy, central aggregation, and the database ER diagram.
-- [User guide and role screenshots](docs/USER_GUIDE.md): login and the dashboard
-  view for each application role.
-- [Technical decisions](docs/TECHNICAL_DECISIONS.md): implementation choices,
-  alternatives, and trade-offs.
-- [Contributing](CONTRIBUTING.md): development setup and quality checks.
-- [Release process](RELEASE.md): version tagging and deployment workflow.
-- [Changelog](CHANGELOG.md): notable changes by release.
+- **README (this file):** project overview, setup, usage, testing, and deployment instructions.
+- [Changelog](CHANGELOG.md): notable changes and updates by release.
+- [Contributing](CONTRIBUTING.md): development setup, contribution workflow, and quality checks.
+- [Release process](RELEASE.md): version tagging, container publishing, and production deployment.
+- [License](LICENSE): terms and conditions for using and distributing the project.
+- [API reference](docs/API.md): API endpoints, authentication, permissions, and request/response behavior.
+- [Architecture](docs/ARCHITECTURE.md): application components, tenancy, customer workflows, and CI/CD architecture.
+- [Technical decisions](docs/TECHNICAL_DECISIONS.md): technology choices, rationale, and operational trade-offs.
+- [User guide](docs/USER_GUIDE.md): demo account setup and role-specific dashboard screenshots.
 - Deployment and CI/CD instructions are covered in the
   [Docker](#docker), [CI/CD and GitHub Container Registry](#cicd-and-github-container-registry),
   and [Vercel production deployment](#vercel-production-deployment) sections above.
