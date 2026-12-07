@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
 from core.permissions import can_access_country
@@ -65,14 +66,16 @@ def country_dashboard(request, country_code):
     records = (
         BeneficiaryRecord.objects.filter(country=country)
         .select_related("program")
-        .order_by("-registered_at", "-created_at")[:10]
+        .order_by("-registered_at", "-created_at")
     )
+    page_obj = Paginator(records, 10).get_page(request.GET.get("page"))
     return render(
         request,
         "country_dashboard.html",
         {
             "country": country,
             "stats": country_dashboard_data(country),
-            "records": records,
+            "records": page_obj.object_list,
+            "page_obj": page_obj,
         },
     )

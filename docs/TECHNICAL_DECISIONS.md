@@ -1,146 +1,87 @@
 # Technical decisions
 
-This document records the implementation's current technology choices, the
-reasoning behind them, and the trade-offs or operational considerations that
-follow. It describes the repository as it exists; it does not imply that
-production infrastructure has been selected or configured.
+This document records current technology choices and any trade offs or operational considerations made. In production setup, some decisions could be different based on business goals and organisational structures
 
 ## Application architecture
 
-- **Django monolith with app boundaries:** The server-rendered site, business
-  logic, and REST API run in one Django project. Responsibilities are separated
-  into `accounts`, `tenancy`, `operations`, `dashboard`, `api`, and `core`
-  apps. This keeps local development and deployment straightforward and allows
-  Django transactions and ORM relationships to span the business operations.
-  The trade-off is that the components are not independently deployable or
-  scalable as separate services.
-- **Runtime and framework:** The project targets Python 3.10+ and constrains
-  Django to `>=5.2,<5.3`. Django supplies the ORM, authentication, sessions,
-  admin, migrations, templates, WSGI, and ASGI entry points. No separate
-  frontend runtime or service framework is introduced.
+- **1. Django monolith with app boundaries:** Instead of deploying microservices for different applications, responsibilities are separated into `accounts`, `tenancy`, `operations`, `dashboard`, `api`, and `core` apps. This keeps local development and deployment straighforward and allows simplified data access across business operations. The trade off is that components are not independently deployable or scalable as separate services.
+- **2. Runtime and framework:** The project targets Python 3.10+ and constrains
+  Django to LTS versions `>=5.2,<5.3`. Django supplies the ORM, authentication, session, admin, migrations, templates, WSGI, and ASGI entry points for faster development. The choice of framework is by the client.
+- **3. UI and Frontend:**. No separate frontend runtime or service framework is introduced.The tradeoff is that UI is tightly coupled with backend on deployments. 
 
 ## Persistence and data model
-
-- **Relational database:** SQLite is the default for local development.
-  PostgreSQL is supported through Django's database backend and
-  `psycopg[binary]`; `DB_ENGINE` selects the backend and the connection is
-  configured through environment variables. SQLite lowers setup friction;
-  PostgreSQL is available as an option for deployments needing a production
-  relational database. A
-  production database has not been selected by this repository.
-- **Shared-schema country tenancy:** Countries share one relational schema.
-  Country-owned programs, records, and audit entries carry explicit country
-  foreign keys; users are assigned through separate country memberships.
-  Querysets and permissions scope access to active memberships, while LEP
-  administrators can operate across active countries. This supports
-  cross-country reporting without duplicating schemas, but makes consistently
-  applying tenant filters and write checks essential.
-- **Custom user and role model:** `accounts.User` extends Django's
-  `AbstractUser`, and `AUTH_USER_MODEL` points to it. A single role
-  (`LEP_ADMIN`, `COUNTRY_ADMIN`, or `COUNTRY_OFFICER`) is kept separate from
-  country memberships. This retains Django's built-in password and account
-  behavior while allowing one user to work in multiple countries. The current
-  model does not provide configurable per-action roles or a general-purpose
-  policy engine.
-- **Identifiers and timestamps:** Shared UUID/timestamp model mixins give
-  country and country-scoped operational entities UUID primary keys and
-  `created_at`/`updated_at` fields. The Django user retains its conventional
-  integer primary key. UUIDs reduce reliance on sequential identifiers in
-  public resource URLs, at the cost of less compact identifiers and indexes.
-- **Flexible country data:** Django `JSONField` is used for country settings,
-  workflow configuration, and record-specific `custom_data`; stable,
-  frequently queried relationships and attributes remain relational columns.
-  PostgreSQL stores JSON fields as JSONB, while SQLite supports local
-  development. This allows country-specific fields without a schema migration
-  for every variation, but validation and consistency of the flexible data
-  remain application responsibilities.
-- **Auditability and workflow integrity:** Record creation, updates, and
-  status transitions use business services that write audit events. Workflow
-  transitions validate the configured state graph and update the record and
-  audit log within a transaction. This keeps those changes consistent; it does
-  not replace a broader operational audit-retention or monitoring policy.
+- **1. Relational database:** PostgreSQL is supported through Django's database backend. Optionally SQLite is also supported for local developments. 
+- **2. Shared-schema country tenancy:** Countries share one relational schema. Country-owned programs, records, and audit entries carry explicit country foreign keys; users are assigned through separate country memberships. Querysets and permissions scope access to active memberships, while LEP administrators can operate across active countries. This supports cross-country reporting without duplicating schemas, but makes consistently applying tenant filters and write checks essential. Trade off is on using separate databases for each of the countries allowing isolated access and idependent scalability on the domains. 
+- **3. Custom user and role model:** `accounts.User` extends Django's
+  `AbstractUser` to implement extra role based permissions (`LEP_ADMIN`, `COUNTRY_ADMIN`, or `COUNTRY_OFFICER`). This allows simplified permission controls.
+- **4. Auditability and workflow integrity:** Record creation, updates, and status transitions use business services that write audit events. Workflow transitions validate the configured state graph and update the record and  audit log within a transaction. This keeps those changes consistent; it does not replace a broader operational audit-retention or monitoring policy.
 
 ## API, authentication, and authorization
 
-- **REST API:** Django REST framework is constrained to `>=3.15,<4`. Endpoints
-  are grouped under `/api/v1/`, use JSON, and use DRF serializers for input
-  validation and response representation. This provides a consistent API
-  surface alongside the Django application without introducing a second
-  backend. The API is versioned by URL prefix.
-- **Authentication:** DRF token authentication is used for API clients, and
-  session authentication is enabled for browser use. Django's username and
-  password authentication and configured password validators are retained.
-  This supports both command-line/API clients and the browsable interface
-  without a separate identity service. OAuth, JWT, SSO, and identity
-  federation are not implemented.
-- **Authorization and tenant isolation:** Authentication is required by
-  default. Endpoint permissions and tenant-filtered querysets enforce
-  role- and country-level access. Out-of-scope record details are returned as
-  not found to avoid disclosing whether a record exists. Read visibility and
-  write permissions are checked separately; new endpoints must use the same
-  scoping and write-check conventions.
-- **API schema and interactive documentation:** drf-spectacular
+- **1. REST API:** RESTful APIs are chosen due to simplicity and flexibility. Impmentation is done with Django REST framework. APIs are versioned as best practice. 
+- **2. Authentication:** Session based authentication is preferred for browser use. Token based authentication is preferred for API access and integration. OAuth, JWT, SSO, and identity federation are not implemented.
+- **3. Authorization and tenant isolation:** Authentication is required. Endpoint permissions and tenant-filtered querysets enforce ole- and country-level access.
+- **4. API schema and interactive documentation:** drf-spectacular
   (`>=0.28,<1`) generates an OpenAPI schema at `/api/schema/`; Swagger UI is
   available at `/api/docs/`, and DRF's browsable API is available under
   `/api/v1/`. The schema is generated from the API implementation, reducing
   divergence between endpoint behavior and API reference documentation.
-- **Pagination, errors, and throttling:** Collection responses use
-  page-number pagination, defaulting to 50 entries and allowing a maximum of
-  200. A custom exception handler wraps API errors consistently. DRF throttles
-  are configured for 30 anonymous and 120 authenticated requests per minute.
-  These defaults provide predictable response sizes and basic abuse control;
-  no external shared cache is configured, so throttle coordination across
-  multiple application instances must be addressed before horizontal scaling.
+- **5. Pagination, errors, and throttling:** Collection responses use
+  page-number pagination with default of 50 and max of 200. DRF throttles are configured for 30 anonymous and 120 authenticated requests per minute. These defaults provide predictable response sizes and basic abuse control; no external shared cache is configured, so throttle coordination across multiple application instances must be addressed before horizontal scaling. These configurations can be changed in settings.
 
 ## Web interface
 
-- **Django templates and Bootstrap:** The application uses server-rendered
-  Django templates with Bootstrap 5.3.3 loaded from a CDN and a small local
-  stylesheet. This keeps the UI implementation lightweight and avoids a
-  separate frontend build pipeline. The CDN introduces an external runtime
-  dependency; a deployment with stricter availability or supply-chain
-  requirements could serve pinned assets locally.
-- **Django admin:** Django's built-in admin is included for operational
-  management. It complements, rather than replaces, the role-checked
-  application API and user-facing pages.
+- **1. Django templates and Bootstrap:** The application uses server-rendered Django templates with Bootstrap 5.3.3 loaded from a CDN and a small local stylesheet. No single page application architecture is implemented at the moment.
 
 ## Configuration and security posture
 
-- **Environment-based configuration:** `python-dotenv` loads `.env` files from
-  the project and `ve_platform` directories, while process environment
-  variables can supply deployment settings. Database selection and connection
-  values, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and `DJANGO_ALLOWED_HOSTS` are
-  configurable without changing source. `.env` files and the local SQLite
-  database are excluded by `.gitignore`.
-- **Development defaults are not production settings:** The code defaults
-  `DEBUG` to true and has a development-only secret-key fallback. Production
-  deployments must explicitly set a secret key, disable debug mode, configure
-  allowed hosts, and review HTTPS, cookie, CSRF, database, and static-file
-  settings. Production security is intentionally not fully configured here.
-- **No identity or operations platform selected:** There is no configured
-  identity federation, external cache, monitoring/telemetry platform, or
-  deployment architecture. These remain deployment decisions rather than
-  implemented project components.
+- **1. Environment-based configuration:** Leveraging .env file ensured that deployment environment variables can be tracked and mantained seprately as a best practice and without tracking on version control systems like Github
+- **2. Development defaults are not production settings:** While debug is preferred for development, production deployments must explicitly set a secret key, disable debug mode, configure allowed hosts, and review HTTPS, cookie, CSRF, database, and static-file settings. Production security is intentionally not fully configured here.
+- **3. No identity or operations platform selected:** There is no configured identity federation, external cache, monitoring/telemetry platform, or deployment architecture. These remain deployment decisions rather than implemented project components.
+
+## Source control and branching
+
+- **1. Main-based, short-lived branches:** The contributing workflow starts focused
+  work from the current `main` branch and submits it through a pull request. Pull requests trigger CI; the release process expects changes to be merged  to `main` before a version is tagged. 
+- **2. Different triggers for deployment and releases:** Pushes to `main` run the
+  production Vercel deployment. Annotated `vMAJOR.MINOR.PATCH` tags publish a
+  versioned GHCR image and commit-SHA tag, but do not deploy to Vercel. This
+  separates continuous deployment from container release tagging.
+- **3. Policy boundary:** The repository documents focused branches and pull
+  requests deliberately do not define a required branch naming convention, merge
+  strategy, or GitHub branch-protection rules. Required status checks and review policies should be configured in repository settings if enforcement
+  is needed.
 
 ## Development and testing tools
 
-- **Dependency management:** Dependencies are declared in `requirements.txt`
-  and installed with `pip`; the README recommends a Python virtual
-  environment. No `pyproject.toml`, `setup.cfg`, or separate JavaScript package
-  manifest is present.
-- **Automated tests:** Tests use pytest (`>=8.3,<9`),
-  pytest-django (`>=4.11,<5`), and pytest-cov (`>=6,<7`). `pytest.ini`
-  configures Django settings, test file discovery, database reuse, strict
-  markers, and coverage reporting. `.coveragerc` sets a 70% minimum for
-  application code and excludes migrations and test modules from the measured
-  source. Django's `manage.py` remains available for framework management
-  commands; the README notes that the function-style tests should be run with
-  pytest.
-- **Demo data:** The `seed_data` Django management command creates fictional
-  countries, configurations, programs, and beneficiary records for local
-  exploration. It is not a production data migration or a source of real
-  operational data.
-- **Build and delivery tooling:** No Docker configuration, CI workflow,
-  deployment manifest, or configured linter/formatter is present. Build,
-  release, and deployment automation therefore remain outside the current
-  implementation.
+- **1. Dependency management:** Dependencies are declared in `requirements.txt`
+  and installed with `pip`; Please see the [README.md](./README.md) file on installation
+- **2. Automated tests:** Tests use pytest due to it's simplicity and wide industry usage. A minimum of 70% test coverage is required. In production environment, consider having higher or 100% coverage especially on key modules. 
+- **3. Demo data:** Users can be seeded using the command ```bash ./manage.py seed_users ``` while country data can be seeded using the command ```bash ./manage.py seed_data ``` 
+- **4. Pylint linting:** Pylint (`>=3.3,<5`) and `pylint-django` (`>=2.6,<3`) are
+  development dependencies. `pyproject.toml` enables the Django plugin,
+  selects `ve_platform.settings`, ignores migrations, and sets an 88-character
+  line limit with selected style and complexity messages disabled. Run
+  the following from the repository root:
+
+## Containerization and delivery
+
+- **1. Docker image:** Leveraging docker enabled having standardised environments for development & production, high portability, resource efficiency and process isolation allowing rapid deployments and mantainability of the application. 
+- **2. Gunicorn and static files:** The runtime uses Gunicorn (`>=23,<24`) as the
+  WSGI server for `ve_platform.wsgi:application`, binding to port 8000 with
+  two workers and writing access/error logs to standard output. WhiteNoise
+  serves collected static assets in production using compressed manifest
+  storage. This avoids a separate static-file server for the application,
+  while worker count and resource limits may need tuning for a real deployment.
+- **3. Docker Compose:** `compose.yaml` allows local development and network setups. Note that compose is a convenient local integration stack, not a production orchestrator.
+- **4. GitHub Actions CI/CD:** `.github/workflows/ci-cd.yml` runs Django checks,
+  verifies migrations are committed, and runs pytest on Python 3.10-3.13.
+  Pylint, `pip-audit`, and optional SonarQube analysis run on Python 3.13.
+  After quality succeeds, a Docker image is built without publishing on pull
+  requests and other workflow triggers. Pushes to `main` and version tags
+  beginning with `v` publish to GHCR using `GITHUB_TOKEN`, with reference,
+  commit-SHA, and default-branch `latest` tags plus SBOM and provenance
+  attestations. This keeps pull-request validation distinct from publication.
+- **5. SonarQube:** The workflow runs SonarQube analysis for code smells
+- **6. Vercel deployment:** A push to `main` deploys the Django source to Vercel
+  after quality checks and the container-build job pass. Vercel allows frictionless application hosting and scaling on battle tested environment allowing developers to focus more on delivering value. 
