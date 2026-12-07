@@ -367,6 +367,12 @@ Please ensure that your repository contains all required source code, documentat
 
 Thank you for your time and interest. We wish you all the best with the assessment.git sta
 
+## 11. Tooling used for development 
+1. Github copilot as AI agent 
+2. VS Code for python development 
+3. Docker - postgresql database and serving local development 
+
+
 ## 11. What could be done different 
 1. UI improvements 
 2. Frontend as Single Page Application with faster interactions, improvement on UX and idependent deployability & scaling 
