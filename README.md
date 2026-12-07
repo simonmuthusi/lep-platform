@@ -4,6 +4,8 @@ This is a small Django + Bootstrap starter application for the Full-Stack Engine
 
 The UI is intentionally minimal. **Visual design is not a major assessment criterion.** Spend your time on architecture, multi-tenancy, database design, API design, security, tests, Git workflow, and technical documentation.
 
+Note: have a look at the bottom section on what can be done different 
+
 ## 1. Requirements
 
 - Python 3.10+
@@ -366,3 +368,11 @@ Once completed, send the repository link to the email that will be communicated 
 Please ensure that your repository contains all required source code, documentation, and the complete Git commit history.
 
 Thank you for your time and interest. We wish you all the best with the assessment.git sta
+
+## 11. What could be done different 
+1. UI improvements 
+2. Frontend as Single Page Application with faster interactions, improvement on UX and idependent deployability & scaling 
+3. Full DevSecOps and CI/CD process implementation. Current implementation is basic 
+4. Based on actual business requirements, some apps could be collapsed for simplicity
+5. Release strategy implementation 
+
